@@ -724,7 +724,12 @@ components:
 
     PrintRequestItemInput:
       type: object
-      required: [external_id, positions]
+      required: [external_id]
+      description: >
+        Dokument musi mieć co najmniej jedno z pól `positions`/`deposits`
+        (dopuszczalny dokument z samymi kaucjami — np. zwrot opakowań).
+        Brak obu (lub obie puste) = odrzucenie dokumentu
+        („Brak pozycji i kaucji na paragonie.”).
       properties:
         external_id:
           type: string
@@ -820,8 +825,17 @@ components:
           $ref: "#/components/schemas/BuyerInput"
         positions:
           type: array
-          minItems: 1
+          description: >
+            Pozycje dokumentu. Wymagane łącznie z `deposits` — musi być co najmniej jedno
+            z dwóch (`docs/03-domena.md#kaucje`).
           items: { $ref: "#/components/schemas/PositionInput" }
+        deposits:
+          type: array
+          description: >
+            Kaucje za opakowania zwrotne. Wymagane łącznie z `positions` — musi być co
+            najmniej jedno z dwóch. Kaucje nie są wliczane do `price_gross` dokumentu,
+            ale wchodzą w kwotę do zapłaty przez klienta (`docs/03-domena.md#kaucje`).
+          items: { $ref: "#/components/schemas/DepositInput" }
 
     BuyerInput:
       type: object
@@ -902,6 +916,34 @@ components:
         service:
           type: boolean
           description: Pozycja jest usługą (ma znaczenie dla stawki `disabled`).
+
+    DepositInput:
+      type: object
+      required: [name, quantity, price, direction]
+      description: >
+        Kaucja za opakowanie zwrotne (`docs/03-domena.md#kaucje`). Drukowana jako
+        osobny blok po pozycjach; nie wlicza się do `price_gross` dokumentu, wlicza
+        się do kwoty do zapłaty.
+      properties:
+        name:
+          type: string
+          description: Nazwa opakowania.
+          examples: ["Butelka 0.5l"]
+        quantity:
+          type: [number, string]
+          description: Liczba sztuk.
+          examples: ["2"]
+        price:
+          type: [number, string]
+          description: Cena jednostkowa brutto opakowania.
+          examples: ["0.50"]
+        direction:
+          type: string
+          enum: [issued, returned]
+          description: >
+            `issued` — kaucja naliczona klientowi (wydanie opakowania); `returned` —
+            zwrot kaucji (przyjęcie opakowania). Inna wartość = odrzucenie dokumentu.
+          examples: [issued]
 
     PrintRequestCreateResult:
       type: object
