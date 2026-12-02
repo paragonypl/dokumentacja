@@ -44,7 +44,7 @@ i numer pozycji, na końcu komunikat z katalogu — dopasowuj go po fragmencie.
 | `vendor: nie może być puste` | brak pola `vendor` albo pusta wartość (ani wspólnej dla żądania, ani per dokument) | podaj niepusty `vendor` — [opis vendora](04-endpointy.md#tworzenie-zlecenia) |
 | `Nie znaleziono drukarki o id '…'` / `…o nazwie '…'` | `printer_id`/`printer_name` pozycji nie pasuje do żadnej drukarki konta | pobierz listę `GET /printers.json` i użyj aktualnego `id` |
 | `nieznany tryb wydruku '…' (dozwolone: print, e_receipt)` | literówka w `mode` | użyj `print` lub `e_receipt` |
-| `Brak pozycji na paragonie.` | puste `positions` | dodaj pozycje |
+| `Brak pozycji i kaucji na paragonie.` | dokument bez `positions` i bez `deposits` (lub obie tablice puste) — [kaucje](03-domena.md#kaucje) | dodaj pozycje lub kaucje (co najmniej jedno z dwóch) |
 | `Brakuje nazwy pozycji` | pozycja bez `name` | uzupełnij nazwę pozycji |
 | `ma inną walutę niż PLN.` | `currency` ≠ `PLN` | fiskalizować można wyłącznie dokumenty w PLN |
 | `Kwota brutto musi być dodatnia.` | `price_gross` dokumentu ≤ 0 | popraw kwoty |

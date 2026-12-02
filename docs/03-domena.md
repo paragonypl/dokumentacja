@@ -23,8 +23,13 @@ z nich e-paragonem (znaczenie pojęć: [słownik](01-wprowadzenie.md#słownik)).
 | `payment_to` | nie | termin płatności (do 16 znaków) — **drukowany tylko dla `kind=vat`**. |
 | `payment_type` / `payment_type_text` | nie | forma płatności do wydruku (do 20 znaków) — patrz [forma płatności](#forma-platnosci). |
 | `buyer` | nie | obiekt nabywcy: `name`, `email`, `address`, `tax_no`. `email` służy **wyłącznie doręczeniu e-paragonu mailem** — nie jest drukowany, nie wchodzi do treści e-paragonu i nie jest wymagany do fiskalizacji; jego podanie włącza automatyczną wysyłkę ([E-paragon](#e-paragon)). `tax_no` drukowany na paragonie jako NIP nabywcy (paragon z NIP). `name` i `address` — **drukowane tylko dla `kind=vat`**. |
-| `positions` | **tak** | tablica pozycji (niżej). Pusta tablica = odrzucenie dokumentu. |
+| `positions` | tak\* | tablica pozycji (niżej). |
+| `deposits` | tak\* | tablica kaucji za opakowania zwrotne — patrz [Kaucje](#kaucje). |
 | `recipient_name` | nie | odbiorca (do 26 znaków) — **drukowany tylko dla `kind=vat`**. |
+
+\* `positions` i `deposits` są wymagane **łącznie** — dokument musi mieć co najmniej jedno
+z dwóch. Dopuszczalny jest dokument z samymi kaucjami (bez pozycji), np. zwrot opakowań.
+Brak obu (lub obie puste) = odrzucenie dokumentu („Brak pozycji i kaucji na paragonie.”).
 
 Pola wspólne dla całego żądania (obok tablicy `print_requests`):
 
@@ -81,9 +86,26 @@ drukarki klienta, a integrator jej nie wybiera:
   **przy wydruku** ([komunikat](06-bledy.md)) — prześlij wtedy `price_gross` i
   `total_price_gross` już po rabacie, bez pól `discount`/`discount_percent`.
 
+<a name="kaucje"></a>
+### Kaucje (`deposits[]`)
+
+Kaucje za opakowania zwrotne (butelki, palety) idą obok pozycji w osobnej tablicy
+`deposits[]`. Dokument może mieć pozycje i kaucje jednocześnie, same pozycje albo
+same kaucje (np. przyjęcie zwrotu opakowań bez sprzedaży). Na wydruku kaucje
+pojawiają się jako osobny blok po pozycjach — **nie są wliczane do sumy fiskalnej
+dokumentu** (`price_gross`), natomiast są wliczane do kwoty do zapłaty przez klienta.
+
+| Pole | Wymagane | Opis |
+|------|----------|------|
+| `name` | **tak** | nazwa opakowania (np. `"Butelka 0.5l"`). |
+| `quantity` | **tak** | liczba sztuk. |
+| `price` | **tak** | cena jednostkowa brutto opakowania. |
+| `direction` | **tak** | `issued` — kaucja naliczona klientowi (wydanie opakowania); `returned` — zwrot kaucji (przyjęcie opakowania). Inna wartość = odrzucenie dokumentu. |
+
 ### Walidacje zlecenia (po stronie Paragony.pl, przed wysyłką do drukarki)
 
-- `positions` niepuste; `total_price_gross` i `price_gross` każdej pozycji > 0;
+- `positions` lub `deposits` niepuste (co najmniej jedno z dwóch);
+  `total_price_gross` i `price_gross` każdej pozycji > 0;
 - `quantity` każdej pozycji > 0 i maksymalnie 5 miejsc po przecinku;
 - `total_price_gross == price_gross × quantity` (na 2 miejsca) — inaczej
   „Niepoprawna wartość brutto na pozycji N”;

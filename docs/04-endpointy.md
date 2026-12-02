@@ -85,7 +85,7 @@ Odpowiedź `200` (przykład z dwoma dokumentami — pierwszy przyjęty, drugi od
     { "id": 987, "external_id": "21f65a83-51e0-11ee-a237-a1c5a4e9c123",
       "status": "to_print", "vendor": "mojsklep", "printer_id": 42 },
     { "external_id": "9d3070e2-6e2b-4f8a-b64a-0c2f5c6d7a41",
-      "errors": ["Brak pozycji na paragonie."] }
+      "errors": ["Brak pozycji i kaucji na paragonie."] }
   ]
 }
 ```
@@ -103,7 +103,7 @@ Odpowiedź `422` — żaden dokument nie został przyjęty; kształt elementów 
   "message": "Nie udało się utworzyć zleceń wydruków",
   "print_requests": [
     { "external_id": "21f65a83-51e0-11ee-a237-a1c5a4e9c123",
-      "errors": ["Brak pozycji na paragonie."] }
+      "errors": ["Brak pozycji i kaucji na paragonie."] }
   ]
 }
 ```
